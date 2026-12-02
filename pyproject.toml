@@ -13,3 +13,7 @@ packages = ["gt_voting"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.pylint.main]
+good-names = ["M", "N"]
+no-docstring-rgx = "^(_|test_)"
