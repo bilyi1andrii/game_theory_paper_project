@@ -4,6 +4,7 @@ Tests of GT solver
 
 import numpy as np
 import pytest
+from helpers import FIGURE_6, ballots_from
 from scipy.optimize import linprog
 
 from gt_voting.gt import (
@@ -16,15 +17,6 @@ from gt_voting.gt import (
 )
 from gt_voting.margins import condorcet_winner, margin_matrix, preference_matrix
 from gt_voting.profiles import sphere_profile
-
-
-def ballots_from(counts):
-    """
-    {"ABC": 2, ...} -> ballot array
-    """
-    return np.array(
-        [["ABCDE".index(c) for c in b] for b, k in counts.items() for _ in range(k)]
-    )
 
 
 def margins_from(m, edges):
@@ -116,20 +108,12 @@ def test_appendix_b(edges, expected):
 
 
 def test_figure_6():
-    N = np.array(
-        [
-            [0, 18, 11, 21, 21],
-            [12, 0, 14, 17, 19],
-            [19, 16, 0, 10, 10],
-            [9, 13, 20, 0, 30],
-            [9, 11, 20, 0, 0],
-        ]
-    )
-    M = margin_matrix(N)
+    M = margin_matrix(FIGURE_6)
     result = gt_strategy(M)
     assert result.unique
     np.testing.assert_allclose(result.p, [1 / 3, 0, 0.4, 4 / 15, 0], atol=1e-9)
     assert gtd_winner(result.p) == 2
+    assert M[2, 1] == 2
     assert gt_expected_margin(M, result.p, 1) == pytest.approx(1.733333, abs=1e-6)
 
 
