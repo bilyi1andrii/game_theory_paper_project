@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gt-voting"
+version = "0.1.0"
+description = "Replication of Rivest & Shen (2010), the GT voting system"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = ["gt_voting"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
