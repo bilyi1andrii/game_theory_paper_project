@@ -16,6 +16,3 @@ LP_FEASIBILITY_TOL: float = 1e-10
 # Probabilities this close to maximum count as tied in GTD,
 # must be above QP solver error (about 1e-6)
 GTD_TIE_TOL: float = 1e-5
-
-# LP and QP solutions count as equal if their L1 distance is below this
-AUTHORS_UNIQUE_L1_TOL: float = 0.02
