@@ -111,3 +111,13 @@ def gt_random_vs_exact(results: Results) -> pd.DataFrame:
         }
     # Adding 0 turns -0.0 into 0.0
     return pd.DataFrame(rows).T.round(1) + 0.0
+
+
+def shares(results: Results) -> dict[str, float]:
+    """
+    Percent of profiles with Condorcet winner and with unique strategy
+    """
+    return {
+        "Condorcet winner (%)": 100 * np.mean(results["condorcet"] >= 0),
+        "unique strategy (%)": 100 * np.mean(results["unique"]),
+    }

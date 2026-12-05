@@ -4,6 +4,8 @@ Main experiment: 10,000 sphere profiles, 5 candidates, 100 voters
 
 from pathlib import Path
 
+import pandas as pd
+
 from gt_voting import paper, plots, tables
 from gt_voting.experiment import Config, load_or_run
 
@@ -26,6 +28,10 @@ def main() -> None:
     gt = tables.gt_random_vs_exact(results)
     gt.to_csv(FOLDER / "table_gt_random_vs_exact.csv")
     plots.gt_random_vs_exact(gt, FOLDER / "gt_random_vs_exact.png")
+
+    odd = load_or_run(Config(n=101), FOLDER / "101_voters")
+    voters = pd.DataFrame({100: tables.shares(results), 101: tables.shares(odd)}).T
+    voters.rename_axis("voters").to_csv(FOLDER / "table_voters.csv")
 
     shares = {
         "Condorcet winner": (results["condorcet"] >= 0, paper.CONDORCET),
