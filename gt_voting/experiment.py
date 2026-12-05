@@ -91,7 +91,7 @@ def from_frame(frame: pd.DataFrame, m: int) -> Results:
     Inverse of to_frame
     """
     results = {}
-    for key in dict.fromkeys(column.split("[")[0] for column in frame):
+    for key in dict.fromkeys(str(column).split("[", maxsplit=1)[0] for column in frame):
         if key in frame:
             results[key] = frame[key].to_numpy()
             continue

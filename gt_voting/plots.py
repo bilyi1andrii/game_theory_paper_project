@@ -77,7 +77,9 @@ def _all_z(margins: pd.DataFrame, agreement: pd.DataFrame) -> pd.Series:
     return pd.Series(values, index=names)
 
 
-def closeness_tables(margins: pd.DataFrame, agreement: pd.DataFrame, path: Path) -> None:
+def closeness_tables(
+    margins: pd.DataFrame, agreement: pd.DataFrame, path: Path
+) -> None:
     """
     Both tables colored by how far each entry is from paper's, in standard errors
     """

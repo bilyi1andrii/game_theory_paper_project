@@ -79,18 +79,19 @@ def z_score(values: np.ndarray, target: float) -> float:
     return (values.sum() - target) / error if error > 0 else np.nan
 
 
-def z_table(function: PerProfile, results: Results, target: pd.DataFrame) -> pd.DataFrame:
+def z_table(
+    function: PerProfile, results: Results, target: pd.DataFrame
+) -> pd.DataFrame:
     """
-    z_score of every entry of target table
+    z_score of every entry of target table, rows and columns are same systems
     """
-    return pd.DataFrame(
-        [
-            [z_score(function(results, x, y), target.loc[x, y]) for y in target]
-            for x in target.index
-        ],
-        index=target.index,
-        columns=target.columns,
-    )
+    systems = [str(name) for name in target.index]
+    values = target.to_numpy()
+    z = [
+        [z_score(function(results, x, y), values[i, j]) for j, y in enumerate(systems)]
+        for i, x in enumerate(systems)
+    ]
+    return pd.DataFrame(z, index=systems, columns=systems)
 
 
 def gt_random_vs_exact(results: Results) -> pd.DataFrame:
