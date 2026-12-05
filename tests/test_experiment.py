@@ -3,7 +3,8 @@ Tests of simulation and tables
 """
 
 from gt_voting.experiment import Config, analyze, from_frame, sphere_profiles, to_frame
-from gt_voting.tables import agreement_table, margin_table
+from gt_voting.paper import SYSTEMS
+from gt_voting.tables import agreement_table, margin_table, margins
 
 CONFIG = Config(n_profiles=40)
 
@@ -19,3 +20,7 @@ def test_tables_seeds_and_saving():
     agree = agreement_table(results).to_numpy()
     assert (agree == agree.T).all()
     assert (agree.diagonal() == CONFIG.n_profiles).all()
+
+    # Exact GT never loses to any system in any profile
+    for system in SYSTEMS:
+        assert margins(results, "GT (exact)", system).min() > -1e-9

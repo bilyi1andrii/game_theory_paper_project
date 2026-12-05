@@ -12,7 +12,7 @@ FOLDER = Path("results")
 
 def main() -> None:
     """
-    Run simulation, save tables and figure, print shares
+    Run simulation, save tables and figures, print shares
     """
     results = load_or_run(Config(), FOLDER)
     tables.margin_table(results).to_csv(FOLDER / "table_margins.csv")
@@ -23,6 +23,9 @@ def main() -> None:
     plots.closeness_histogram(
         z_margins, z_agreement, FOLDER / "closeness_histogram.png"
     )
+    gt = tables.gt_random_vs_exact(results)
+    gt.to_csv(FOLDER / "table_gt_random_vs_exact.csv")
+    plots.gt_random_vs_exact(gt, FOLDER / "gt_random_vs_exact.png")
 
     shares = {
         "Condorcet winner": (results["condorcet"] >= 0, paper.CONDORCET),

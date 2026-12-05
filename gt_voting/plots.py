@@ -10,7 +10,7 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
 
-BLUE, RED, GRAY = "#257de0", "#ec4647", "#efefef"
+BLUE, RED, ORANGE, GRAY = "#257de0", "#ec4647", "#f47230", "#efefef"
 INK, MUTED = "#191919", "#666666"
 
 # Beyond this many standard errors, a gap is unlikely to be luck
@@ -113,5 +113,27 @@ def closeness_histogram(
     axes.set_xlabel("Ours minus paper (standard errors)")
     axes.set_ylabel("Table entries")
     axes.legend(frameon=False, loc="upper left")
+    figure.savefig(path)
+    plt.close(figure)
+
+
+def gt_random_vs_exact(table: pd.DataFrame, path: Path) -> None:
+    """
+    GT's total margin over each system, one panel per system with own scale
+    """
+    figure, panels = plt.subplots(2, 3, figsize=(11, 4.5), sharey=True)
+    for axes, (system, row) in zip(panels.flat, table.iterrows()):
+        axes.axvline(0, color=MUTED, linewidth=1)
+        for y, kind, color in ((1, "random", BLUE), (0, "exact", ORANGE)):
+            axes.errorbar(
+                row[kind], y, xerr=row[f"{kind} error"], fmt="o", color=color, capsize=3
+            )
+        axes.set_yticks([1, 0], ["Random draw", "Exact"])
+        axes.set_ylim(-0.6, 1.6)
+        axes.tick_params(axis="y", length=0)
+        axes.set_title(f"GT vs {system}", loc="left")
+    for axes in panels[1]:
+        axes.set_xlabel("Total margin (votes)")
+    figure.tight_layout()
     figure.savefig(path)
     plt.close(figure)
