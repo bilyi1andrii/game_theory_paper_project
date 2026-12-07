@@ -64,10 +64,3 @@ def schulze(N: np.ndarray) -> int:
     # Equal winning votes are compared by fewer losing votes
     wins = N * (N.max() + 1) - N.T
     return _widest_path_winner(np.where(N > N.T, wins, N == N.T))
-
-
-def schulze_wv_scalar(N: np.ndarray) -> int:
-    """
-    Schulze rule where ties and losses both have strength 0
-    """
-    return _widest_path_winner(np.where(N > N.T, N, 0))

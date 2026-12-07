@@ -11,7 +11,6 @@ from scipy.optimize import linprog
 from gt_voting.tolerances import (
     GTD_TIE_TOL,
     LP_FEASIBILITY_TOL,
-    SUPPORT_THRESHOLD,
     UNIQUENESS_TOL,
 )
 
@@ -24,13 +23,6 @@ class GTResult:
 
     p: np.ndarray
     unique: bool
-
-    @property
-    def support(self) -> np.ndarray:
-        """
-        Mask of candidates that can win
-        """
-        return self.p >= SUPPORT_THRESHOLD
 
 
 def _linprog(c: np.ndarray, **constraints) -> np.ndarray:
@@ -65,15 +57,6 @@ def solve_lp(M: np.ndarray) -> np.ndarray:
         bounds=[(0, None)] * m + [(None, None)],
     )
     return _normalize(x[:m])
-
-
-def solve_lp_shifted(M: np.ndarray) -> np.ndarray:
-    """
-    Minimize sum(p) subject to (M + w)^T p >= 1
-    """
-    m = len(M)
-    w = np.abs(M).max() + 1
-    return _normalize(_linprog(np.ones(m), A_ub=-(M + w).T, b_ub=-np.ones(m)))
 
 
 def optimal_ranges(M: np.ndarray) -> np.ndarray:
@@ -117,13 +100,6 @@ def gt_strategy(M: np.ndarray) -> GTResult:
     return GTResult(solve_lp(M) if unique else solve_balanced_qp(M), unique)
 
 
-def exploitability(M: np.ndarray, p: np.ndarray) -> float:
-    """
-    Best expected margin of any single candidate against p, 0 iff p is optimal
-    """
-    return float((M @ p).max())
-
-
 def gtd_winner(p: np.ndarray) -> int:
     """
     Candidate with largest probability, first one if tied
@@ -136,10 +112,3 @@ def gt_sample(p: np.ndarray, rng: np.random.Generator) -> int:
     One random GT winner
     """
     return int(rng.choice(len(p), p=p))
-
-
-def gt_expected_margin(M: np.ndarray, p: np.ndarray, y: int) -> float:
-    """
-    Expected margin of GT winner over candidate y
-    """
-    return float(p @ M[:, y])

@@ -7,16 +7,10 @@ import pytest
 from helpers import FIGURE_6, ballots_from
 from scipy.optimize import linprog
 
-from gt_voting.gt import (
-    exploitability,
-    gt_expected_margin,
-    gt_strategy,
-    gtd_winner,
-    solve_lp,
-    solve_lp_shifted,
-)
+from gt_voting.gt import gt_strategy, gtd_winner, solve_lp
 from gt_voting.margins import condorcet_winner, margin_matrix, preference_matrix
 from gt_voting.profiles import sphere_profile
+from gt_voting.tolerances import SUPPORT_THRESHOLD
 
 
 def margins_from(m, edges):
@@ -28,6 +22,22 @@ def margins_from(m, edges):
         i, j = "ABCD".index(x), "ABCD".index(y)
         M[i, j], M[j, i] = weight, -weight
     return M
+
+
+def exploitability(M, p):
+    """
+    Best expected margin of any single candidate against p, 0 iff p is optimal
+    """
+    return (M @ p).max()
+
+
+def solve_lp_shifted(M):
+    """
+    LP as in paper with transpose fixed: minimize sum(p) subject to (M + w)^T p >= 1
+    """
+    w = np.abs(M).max() + 1
+    p = linprog(np.ones(len(M)), A_ub=-(M + w).T, b_ub=-np.ones(len(M))).x
+    return p / p.sum()
 
 
 def random_margins(n, count=30, m=5):
@@ -114,14 +124,15 @@ def test_figure_6():
     np.testing.assert_allclose(result.p, [1 / 3, 0, 0.4, 4 / 15, 0], atol=1e-9)
     assert gtd_winner(result.p) == 2
     assert M[2, 1] == 2
-    assert gt_expected_margin(M, result.p, 1) == pytest.approx(1.733333, abs=1e-6)
+    assert result.p @ M[:, 1] == pytest.approx(1.733333, abs=1e-6)
 
 
 def test_random_profiles():
     for M in random_margins(n=100):
         result = gt_strategy(M)
         assert exploitability(M, result.p) < 1e-6
-        assert np.abs((M @ result.p)[result.support]).max() < 1e-6
+        support = result.p >= SUPPORT_THRESHOLD
+        assert np.abs((M @ result.p)[support]).max() < 1e-6
         x = condorcet_winner(M)
         if x is not None:
             assert result.p[x] == pytest.approx(1)
