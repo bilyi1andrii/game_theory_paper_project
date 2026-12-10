@@ -6,7 +6,12 @@ can beat on average. This repository implements GT and recreates the paper's
 comparison of GT with other voting systems.
 
 - Paper: [An Optimal Single-Winner Preferential Voting System Based on Game Theory](https://people.csail.mit.edu/rivest/gt/latest_full.pdf)
-- Report: [Report Link](TODO)
+- Report: [Report Link](gt_project_report_bilyi_kyrylova.pdf)
+
+## Team
+- Andrii Bilyi: https://github.com/bilyi1andrii
+- Iryna Kyrylova: https://github.com/hhafiya
+
 
 ## What we recreate
 
